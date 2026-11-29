@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroOrganoid AI — Agentic CNS Drug Screening</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>NeuroOrganoid AI</h1>
+        <p class="subtitle">Agentic Multimodal CNS Drug Screening (High-Content Imaging + 16-ch MEA)</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-upload" class="btn btn-secondary">+ Upload Custom Well</button>
+      <button id="btn-rerun" class="btn btn-secondary">Re-run Agents</button>
+      <button id="btn-report" class="btn btn-primary">View & Export Report</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Plate & Model</span>
+        <strong id="kpi-plate" class="kpi-val">Loading...</strong>
+        <span id="kpi-line" class="kpi-sub">—</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Assay Z'-Factor</span>
+        <strong id="kpi-zprime" class="kpi-val">—</strong>
+        <span class="kpi-sub">Vehicle vs Rotenone Control</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Autonomous QC</span>
+        <strong id="kpi-qc" class="kpi-val">—</strong>
+        <span id="kpi-qc-sub" class="kpi-sub">—</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Top Lead Candidate</span>
+        <strong id="kpi-lead" class="kpi-val accent-green">—</strong>
+        <span id="kpi-lead-sub" class="kpi-sub">—</span>
+      </div>
+    </section>
+
+    <!-- Executive Summary Banner -->
+    <section class="exec-banner" id="exec-banner">
+      <span class="badge badge-info">SYNTHESIS AGENT BRIEF</span>
+      <p id="exec-summary-text">Initializing multimodal screening pipeline...</p>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <section class="workspace-grid">
+      <!-- Left Column: Plate Map + Quadrant Scatter + Compound Table -->
+      <div class="col-left">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Screening Plate Map</h2>
+            <span class="hint">Click any well to inspect segmentation & MEA</span>
+          </div>
+          <div id="plate-grid" class="plate-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Efficacy vs. Neurotoxicity Quadrant</h2>
+            <span class="hint">Normalized against DMSO Vehicle</span>
+          </div>
+          <canvas id="quadrant-canvas" width="520" height="280"></canvas>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Compound Summary & Therapeutic Window</h2>
+          </div>
+          <div class="table-wrap">
+            <table id="compound-table">
+              <thead>
+                <tr>
+                  <th>Compound</th>
+                  <th>Doses (µM)</th>
+                  <th>Peak Eff</th>
+                  <th>Max Tox</th>
+                  <th>Window</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Selected Well Deep Dive + Agent Trace -->
+      <div class="col-right">
+        <div class="panel" id="well-detail-panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="detail-title">Well —</h2>
+              <p id="detail-subtitle" class="hint">—</p>
+            </div>
+            <span id="detail-badge" class="badge">—</span>
+          </div>
+
+          <div id="alert-box" class="alert-box hidden"></div>
+
+          <div class="inspector-grid">
+            <!-- Microscopy Overlay Viewer -->
+            <div class="viewer-box">
+              <div class="layer-tabs" id="layer-tabs">
+                <button data-layer="combined" class="tab-btn active">Composite</button>
+                <button data-layer="tissue" class="tab-btn">Tissue & Rosettes</button>
+                <button data-layer="neurites" class="tab-btn">Neurite Skeleton</button>
+                <button data-layer="raw" class="tab-btn">Raw</button>
+              </div>
+              <div class="img-frame">
+                <img id="well-image" src="" alt="Organoid segmentation overlay" />
+              </div>
+              <div class="legend-row">
+                <span><i class="dot dot-cyan"></i>Organoid</span>
+                <span><i class="dot dot-amber"></i>Necrotic Core</span>
+                <span><i class="dot dot-magenta"></i>Rosettes</span>
+                <span><i class="dot dot-green"></i>Neurite Skeleton</span>
+                <span><i class="dot dot-red"></i>Caspase-3</span>
+              </div>
+            </div>
+
+            <!-- Quantitative Metrics + MEA -->
+            <div class="metrics-box">
+              <h3>Morphometry & QC</h3>
+              <div class="metric-list" id="morph-metrics"></div>
+
+              <h3 style="margin-top: 14px;">16-Channel MEA Electrophysiology</h3>
+              <div class="metric-list" id="mea-metrics"></div>
+            </div>
+          </div>
+
+          <!-- MEA Raster & Heatmap -->
+          <div class="mea-viz-grid">
+            <div>
+              <h3 class="subhead">Spike Raster (Baseline vs. Post-Drug, 0–15s)</h3>
+              <canvas id="raster-canvas" width="460" height="175"></canvas>
+            </div>
+            <div>
+              <h3 class="subhead">4×4 Electrode MFR Grid (Hz)</h3>
+              <div id="electrode-grid" class="electrode-grid"></div>
+            </div>
+          </div>
+
+          <p id="well-narrative" class="narrative-box"></p>
+        </div>
+
+        <!-- Agentic Trace Console -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Autonomous Multi-Agent Decision Trace</h2>
+            <span id="trace-count" class="hint">0 steps</span>
+          </div>
+          <div id="agent-trace" class="trace-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Upload Modal -->
+  <div id="upload-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Upload Custom Organoid Well</h3>
+        <button id="close-upload" class="btn-icon">&times;</button>
+      </div>
+      <form id="upload-form">
+        <label>Well ID <input type="text" name="well_id" value="U1" required /></label>
+        <label>Compound Name <input type="text" name="compound" value="Test-Drug-X" required /></label>
+        <label>Concentration (µM) <input type="number" step="0.1" name="concentration_um" value="10.0" required /></label>
+        <label>Microscopy Image (PNG/TIFF/JPG) <input type="file" name="image" accept="image/*" required /></label>
+        <label>MEA Baseline Spike CSV (optional) <input type="file" name="mea_baseline" accept=".csv" /></label>
+        <label>MEA Post-Dose Spike CSV (optional) <input type="file" name="mea_post" accept=".csv" /></label>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Run Agent Pipeline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="report-modal" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>Structured Efficacy & Toxicity Report</h3>
+        <div style="display:flex; gap:8px;">
+          <a href="/api/report/markdown" class="btn btn-primary">Download .MD</a>
+          <button id="close-report" class="btn-icon">&times;</button>
+        </div>
+      </div>
+      <pre id="report-content" class="report-pre"></pre>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
