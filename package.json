@@ -1,0 +1,14 @@
+{
+  "name": "organoid-screen-ai",
+  "version": "0.1.0",
+  "description": "Agentic AI platform for brain organoid high-content microscopy and MEA electrophysiology drug screening",
+  "type": "module",
+  "scripts": {
+    "postinstall": "echo 'Dependencies installed successfully'"
+  },
+  "dependencies": {
+    "@vercel/speed-insights": "^1.0.0"
+  },
+  "devDependencies": {},
+  "private": true
+}
