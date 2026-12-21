@@ -14,7 +14,12 @@ const CLASS_BADGE = {
 async function loadPlate(rerun = false) {
   const endpoint = rerun ? "/api/plate/run" : "/api/plate";
   const res = await fetch(endpoint, { method: rerun ? "POST" : "GET" });
-  plateData = await res.json();
+  const payload = await res.json();
+  if (!res.ok) {
+    alert(payload.detail || "Unable to load plate data.");
+    return;
+  }
+  plateData = payload;
   renderAll();
 }
 
@@ -304,7 +309,12 @@ document.getElementById("upload-form").addEventListener("submit", async (ev) => 
   ev.preventDefault();
   const fd = new FormData(ev.target);
   const res = await fetch("/api/wells/upload", { method: "POST", body: fd });
-  plateData = await res.json();
+  const payload = await res.json();
+  if (!res.ok) {
+    alert(payload.detail || "Upload failed.");
+    return;
+  }
+  plateData = payload;
   selectedWellId = fd.get("well_id").toString().toUpperCase();
   document.getElementById("upload-modal").classList.add("hidden");
   renderAll();

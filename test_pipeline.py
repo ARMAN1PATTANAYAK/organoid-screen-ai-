@@ -55,6 +55,17 @@ def test_mea_synchrony_and_burst_detection(tmp_path: Path) -> None:
     assert mea.synchrony_change_pct < -20.0
 
 
+def test_upload_rejects_invalid_image() -> None:
+    client = TestClient(app)
+    resp = client.post(
+        "/api/wells/upload",
+        data={"well_id": "U1", "compound": "Test", "concentration_um": "10"},
+        files={"image": ("bad.txt", b"not an image", "text/plain")},
+    )
+    assert resp.status_code == 400
+    assert "PNG or JPEG" in resp.json()["detail"]
+
+
 def test_fastapi_endpoints() -> None:
     client = TestClient(app)
     resp = client.get("/api/health")
